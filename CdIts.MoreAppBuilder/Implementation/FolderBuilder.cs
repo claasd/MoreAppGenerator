@@ -30,7 +30,8 @@ internal class FolderBuilder : IFolderBuilder
         _metadata = new FolderMetadataDto()
         {
             Description = GeneratorId,
-            Name = name
+            Name = name,
+            Icon = "folder"
         };
     }
 
