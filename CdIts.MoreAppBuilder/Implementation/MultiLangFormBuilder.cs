@@ -94,7 +94,14 @@ internal class MultiLangFormBuilder : FormBuilder, IMultiLangFormBuilder
         return this;
     }
     
+    [Obsolete("Use Icon(MoreAppIcon)")]
     public new IMultiLangFormBuilder Icon(string icon)
+    {
+        base.Icon(icon);
+        return this;
+    }
+
+    public new IMultiLangFormBuilder Icon(MoreAppIcon icon)
     {
         base.Icon(icon);
         return this;

@@ -2,7 +2,9 @@
 
 public interface IFolderBuilder
 {
+    [Obsolete("Use Icon(MoreAppIcon)")]
     IFolderBuilder Icon(string icon);
+    IFolderBuilder Icon(MoreAppIcon icon);
     IFolderBuilder Description(string description);
     IFolderBuilder HideInApp();
     Task<IFolder> BuildAsync();
@@ -11,7 +13,9 @@ public interface IFolderBuilder
 
 public interface IMultiLangFolderBuilder : IFolderBuilder
 {
+    [Obsolete("Use Icon(MoreAppIcon)")]
     new IMultiLangFolderBuilder Icon(string icon);
+    new IMultiLangFolderBuilder Icon(MoreAppIcon icon);
     new IMultiLangFolderBuilder HideInApp();
     new IMultiLangFolderBuilder Description(string description);
     new Task<IMultiLangFolder> BuildAsync();

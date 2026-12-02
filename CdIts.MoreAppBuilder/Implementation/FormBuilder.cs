@@ -65,9 +65,16 @@ internal class FormBuilder(
         return this;
     }
 
+    [Obsolete("Use Icon(MoreAppIcon)")]
     public IFormBuilder Icon(string icon)
     {
         _icon = icon;
+        return this;
+    }
+
+    public IFormBuilder Icon(MoreAppIcon icon)
+    {
+        _icon = icon.ToMoreAppValue();
         return this;
     }
 

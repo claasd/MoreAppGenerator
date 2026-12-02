@@ -11,7 +11,9 @@ class MoreAppDevFolderBuilder(LocalTestingMoreAppFactory factory, string id, str
         Factory.MultiLangForm(data, formId, this, languageId);
 
     public LocalTestingMoreAppFactory Factory { get; set; } = factory;
+    [Obsolete("Use Icon(MoreAppIcon)")]
     public IFolderBuilder Icon(string icon) => this;
+    public IFolderBuilder Icon(MoreAppIcon icon) => this;
     public IFolderBuilder Description(string description) => this;
     public IFolderBuilder HideInApp() => this;
     public Task<IFolder> BuildAsync() => Task.FromResult<IFolder>(this);

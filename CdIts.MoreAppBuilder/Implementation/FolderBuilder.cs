@@ -31,13 +31,20 @@ internal class FolderBuilder : IFolderBuilder
         {
             Description = GeneratorId,
             Name = name,
-            Icon = "folder"
+            Icon = MoreAppIcon.Folder.ToMoreAppValue()
         };
     }
 
+    [Obsolete("Use Icon(MoreAppIcon)")]
     public IFolderBuilder Icon(string icon)
     {
         _metadata.Icon = icon;
+        return this;
+    }
+
+    public IFolderBuilder Icon(MoreAppIcon icon)
+    {
+        _metadata.Icon = icon.ToMoreAppValue();
         return this;
     }
 
@@ -126,7 +133,14 @@ internal class MultiLangFolderBuilder : FolderBuilder, IMultiLangFolderBuilder
         }
     }
 
+    [Obsolete("Use Icon(MoreAppIcon)")]
     public new IMultiLangFolderBuilder Icon(string icon)
+    {
+        base.Icon(icon);
+        return this;
+    }
+
+    public new IMultiLangFolderBuilder Icon(MoreAppIcon icon)
     {
         base.Icon(icon);
         return this;

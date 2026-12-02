@@ -88,7 +88,9 @@ public interface IMultiLangFormContainer
 public interface IFormBuilder : IFormContainer
 {
     IFormBuilder Tag(string tag);
+    [Obsolete("Use Icon(MoreAppIcon)")]
     IFormBuilder Icon(string icon);
+    IFormBuilder Icon(MoreAppIcon icon);
     IFormBuilder InAppDescription(string inAppDesc);
     IFormBuilder Name(string label);
     Task<IFormInfo> BuildAsync(bool removeDrafts = true);
@@ -116,7 +118,9 @@ public interface IMultiLangFormBuilder : IFormContainer, IMultiLangFormContainer
 {
     IMultiLangFormBuilder Name(string name);
     IMultiLangFormBuilder Tag(string tag);
+    [Obsolete("Use Icon(MoreAppIcon)")]
     IMultiLangFormBuilder Icon(string icon);
+    IMultiLangFormBuilder Icon(MoreAppIcon icon);
     IMultiLangFormBuilder InAppDescription(string inAppDesc);
     Task<IFormInfo> BuildAsync(bool removeDrafts = true);
     string GetHash();

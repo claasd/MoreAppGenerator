@@ -12,7 +12,9 @@ internal class LocalTestingFormBuilder(string id, string label, IFolder? folder)
     public string Label { get; private set; } = label;
     public IReadOnlyCollection<string> Tags { get; } = [];
     public IFormBuilder Tag(string tag) => this;
+    [Obsolete("Use Icon(MoreAppIcon)")]
     public IFormBuilder Icon(string icon) => this;
+    public IFormBuilder Icon(MoreAppIcon icon) => this;
 
     public IFormBuilder InAppDescription(string inAppDesc) => this;
     public IFormBuilder Name(string label)
