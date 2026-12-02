@@ -29,7 +29,10 @@ internal class OpenApiBuilder
             
             if (referenceType != null)
             {
-                builder.AppendLine($"          $ref: '#/components/schemas/{referenceType}'");
+                if (element is PhotoElement { IsMultiple: true })
+                    builder.AppendLine($"          type: array\n          items:\n            $ref: '#/components/schemas/{referenceType}'");
+                else
+                    builder.AppendLine($"          $ref: '#/components/schemas/{referenceType}'");
                 continue;
             }
 

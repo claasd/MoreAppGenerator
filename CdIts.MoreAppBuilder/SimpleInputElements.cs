@@ -66,6 +66,12 @@ public interface IPhotoElement : IValueField<IPhotoElement>
     IPhotoElement HighQuality();
     IPhotoElement FastUploadQuality();
     IPhotoElement AllowDeviceSelection();
+    IPhotoElement SaveToGallery();
+
+    /// <summary>
+    /// Allows taking multiple photos. The submission value becomes an array of photos.
+    /// </summary>
+    IPhotoElement Multiple(int minPhotos, int maxPhotos);
 }
 
 public interface ITextElement : IValueFieldWithPlaceholder<ITextElement>, IWithDefault<ITextElement>

@@ -266,13 +266,25 @@ public class ReverseReader
                 stringBuilder.Append($".SetVatRate({vatRate})");
             if (FlagIsTrue(field, "allow_library"))
                 stringBuilder.Append(".AllowDeviceSelection()");
+            if (field.Widget == "com.moreapps:photo:1")
+            {
+                if (FlagIsTrue(field, "save_to_gallery"))
+                    stringBuilder.Append(".SaveToGallery()");
+                if (FlagIsTrue(field, "isMultiple"))
+                {
+                    HasIntValue(field, "min_photos", out var minPhotos);
+                    if (!HasIntValue(field, "max_photos", out var maxPhotos))
+                        maxPhotos = 1;
+                    stringBuilder.Append($".Multiple({minPhotos}, {Math.Max(maxPhotos, Math.Max(1, minPhotos))})");
+                }
+            }
             if (HasStringValue(field, "quality", out var quality))
             {
                 if (quality == "best")
                     stringBuilder.Append(".BestQuality()");
                 else if (quality == "high")
                     stringBuilder.Append(".HighQuality()");
-                else if (quality == "fast")
+                else if (quality == "low")
                     stringBuilder.Append(".FastUploadQuality()");
             }
 

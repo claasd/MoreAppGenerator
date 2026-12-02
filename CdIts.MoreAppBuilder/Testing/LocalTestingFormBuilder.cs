@@ -81,6 +81,9 @@ internal class LocalTestingFormBuilder(string id, string label, IFolder? folder)
                 data[name] = new JArray() { Json(sub2.Elements) };
             else if (element is SearchElement { DataSource: LocalTestingDataSource devDataSource })
                 data[name] = JObject.FromObject(devDataSource.Data);
+            else if (element is PhotoElement { IsMultiple: true } multiPhoto)
+                data[name] = new JArray(Enumerable.Range(0, Math.Max(1, multiPhoto.MinPhotos))
+                    .Select(_ => $"gridfs://registrationFiles/{Guid.NewGuid()}"));
             else if (element is PhotoElement or DrawingElement or SignatureElement)
                 data[name] = $"gridfs://registrationFiles/{Guid.NewGuid()}";
             else if (element is CheckboxItem)

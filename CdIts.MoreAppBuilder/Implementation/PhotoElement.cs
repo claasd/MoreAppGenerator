@@ -60,4 +60,23 @@ internal class PhotoElement : InputElement<IPhotoElement>, IPhotoElement
         Field.Properties["allow_library"] = true;
         return this;
     }
+
+    public IPhotoElement SaveToGallery()
+    {
+        Field.Properties["save_to_gallery"] = true;
+        return this;
+    }
+
+    public IPhotoElement Multiple(int minPhotos, int maxPhotos)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(minPhotos);
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxPhotos, Math.Max(1, minPhotos));
+        Field.Properties["isMultiple"] = true;
+        Field.Properties["min_photos"] = minPhotos;
+        Field.Properties["max_photos"] = maxPhotos;
+        return this;
+    }
+
+    internal bool IsMultiple => Field.Properties.TryGetValue("isMultiple", out var value) && value is true;
+    internal int MinPhotos => Field.Properties.TryGetValue("min_photos", out var value) ? Convert.ToInt32(value) : 0;
 }
