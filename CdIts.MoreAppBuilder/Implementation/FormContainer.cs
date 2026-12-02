@@ -70,7 +70,10 @@ internal class FormContainer<T> : Element<T>, IGenericFormContainer where T : cl
 
     public IHeaderElement AddHeader(string data, HeaderElementSize size = HeaderElementSize.H2) => AddElement(new HeaderElement(data, size));
 
+    [Obsolete("Use AddImage(IResource) with a resource from MoreAppService.EnsureResourceAsync")]
     public IImageElement AddImage(string resourceId) => AddElement(new ImageElement(resourceId));
+
+    public IImageElement AddImage(IResource resource) => AddElement(new ImageElement(resource.Id));
 
     public ILookupElement AddLookup(string id, string label) => AddElement(new LookupElement(id, label));
 

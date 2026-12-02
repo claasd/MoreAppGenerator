@@ -59,3 +59,15 @@ services:
       fieldVisibility: internal
       includeTags:
         - Subscribers
+
+  - apiPath: CdIts.MoreAppBuilder/api/resources.yml
+    model:
+      targetFolder: CdIts.MoreAppBuilder/Implementation/Model/Resources
+      namespace: MoreAppBuilder.Implementation.Model.Resources
+    client:
+      name: MoreApp{Tag}Client
+      targetFolder: CdIts.MoreAppBuilder/Implementation/Client
+      namespace: MoreAppBuilder.Implementation.Client
+      constructorVisibility: private
+      fieldVisibility: internal
+      dataResult: StreamWithHeaders

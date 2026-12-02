@@ -29,4 +29,12 @@ public class MoreAppService(int customerId, string secret, IMoreAppCaching? cach
     public Task<IGroup> ExistingGroup(string name, bool allowUseCache = true) => GroupBuilder.LoadAsync(_client, name, _caching, allowUseCache);
     public Task<IGroup> ExistingGroupById(string id, bool allowUseCache = true) => GroupBuilder.LoadByIdAsync(_client, id, _caching, allowUseCache);
     public IMoreAppTaskService TaskService(IFormInfo form) => new MoreAppTaskService(_client, form);
+
+    /// <summary>
+    /// Returns the id of the resource with the name of the file (without extension) and the same length.
+    /// If no such resource exists, the file is uploaded and the id of the new resource is returned.
+    /// </summary>
+    public Task<IResource> EnsureResourceAsync(string fileName, byte[] content, bool shared = false,
+        CancellationToken cancellationToken = default) =>
+        Resources.EnsureResourceAsync(_client, fileName, content, shared, cancellationToken);
 }

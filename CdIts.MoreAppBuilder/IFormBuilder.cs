@@ -10,7 +10,9 @@ public interface IFormContainer
     IHtmlElement AddHtmlSection(string title, string singleLine, HeaderElementSize size = HeaderElementSize.H3);
     IHtmlElement AddHtmlSection(string title, HeaderElementSize size, params string[] lines);
     IHtmlElement AddHtmlSection(string title, params string[] lines);
+    [Obsolete("Use AddImage(IResource) with a resource from MoreAppService.EnsureResourceAsync")]
     IImageElement AddImage(string resourceId);
+    IImageElement AddImage(IResource resource);
     ILabelElement AddLabel(string data);
     IHeaderElement AddHeader(string data, HeaderElementSize size = HeaderElementSize.H2);
     ILookupElement AddLookup(string id, string label);

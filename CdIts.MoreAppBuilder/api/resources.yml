@@ -1,0 +1,280 @@
+openapi: 3.0.1
+info:
+  title: Resources
+  description: >-
+    Undocumented MoreApp API for customer resources (images/files used in forms).
+    Reverse engineered from requests of https://platform.moreapp.com.
+  contact: {}
+  version: v1
+servers:
+  - url: https://api.moreapp.com/api/v1.0
+security:
+  - api-key: []
+tags:
+  - name: Resources
+paths:
+  /customers/{customerId}/resources/page:
+    get:
+      tags:
+        - Resources
+      summary: List resources (paged)
+      description: >-
+        Returns a page of resources of the customer, optionally filtered by
+        name. The filter is a partial match, so compare `meta.name` exactly
+        on the client side. Names are not unique, several resources may share
+        the same name.
+      operationId: getResourcesPage
+      parameters:
+        - $ref: '#/components/parameters/customerId'
+        - name: filter
+          in: query
+          description: >-
+            Case-insensitive partial match on the resource name (`meta.name`).
+            Does not match the content type.
+          required: false
+          schema:
+            type: string
+        - name: page
+          in: query
+          description: Zero-based page index (0..N)
+          required: false
+          schema:
+            minimum: 0
+            type: integer
+            format: int32
+            default: 0
+        - name: size
+          in: query
+          description: The size of the page to be returned
+          required: false
+          schema:
+            minimum: 1
+            type: integer
+            format: int32
+            default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestPageableResources'
+  /customers/{customerId}/resources/upload:
+    post:
+      tags:
+        - Resources
+      summary: Upload a resource
+      description: Uploads a new resource and returns its metadata including the id.
+      operationId: uploadResource
+      parameters:
+        - $ref: '#/components/parameters/customerId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResourceUpload'
+            encoding:
+              file:
+                contentType: application/octet-stream
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+  /customers/{customerId}/resources/{resourceId}:
+    get:
+      tags:
+        - Resources
+      summary: Retrieve a resource
+      description: Retrieves the metadata of a resource.
+      operationId: getResource
+      parameters:
+        - $ref: '#/components/parameters/customerId'
+        - $ref: '#/components/parameters/resourceId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+  /customers/{customerId}/resources/{resourceId}/uri:
+    get:
+      tags:
+        - Resources
+      summary: Retrieve a signed resource uri
+      description: >-
+        Returns a signed, time limited query string which can be used with the
+        download endpoint.
+      operationId: getResourceUri
+      parameters:
+        - $ref: '#/components/parameters/customerId'
+        - $ref: '#/components/parameters/resourceId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResourceUri'
+  /downloads/customers/{customerId}/resources:
+    get:
+      tags:
+        - Resources
+      summary: Download a resource
+      description: >-
+        Downloads the binary content of a resource. The query parameters are
+        taken from `secureUri` (see getResourceUri or getResourcesPage).
+      operationId: downloadResource
+      parameters:
+        - $ref: '#/components/parameters/customerId'
+        - name: f
+          in: query
+          description: File path, e.g. `customerResources/{resourceId}`
+          required: true
+          schema:
+            type: string
+        - name: h
+          in: query
+          description: Signature hash
+          required: true
+          schema:
+            type: string
+        - name: e
+          in: query
+          description: Expiry as unix timestamp in milliseconds
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+components:
+  schemas:
+    ResourceUpload:
+      type: object
+      required:
+        - file
+        - name
+      properties:
+        file:
+          type: string
+          format: binary
+        name:
+          type: string
+          description: Display name of the resource (platform uses the file name without extension)
+        shared:
+          type: boolean
+          default: false
+        importFormat:
+          type: string
+          description: File format in upper case, e.g. `PNG`
+    Resource:
+      type: object
+      properties:
+        id:
+          type: string
+        customerId:
+          type: integer
+          format: int64
+        name:
+          type: string
+        contentType:
+          type: string
+        shared:
+          type: boolean
+      example:
+        id: 6b1007b74af06edc1b3f26ef
+        customerId: 1
+        name: my-image
+        contentType: image/png
+        shared: false
+    ResourceMeta:
+      type: object
+      properties:
+        name:
+          type: string
+        contentType:
+          type: string
+    ResourceListItem:
+      type: object
+      properties:
+        id:
+          type: string
+        length:
+          type: integer
+          format: int64
+        meta:
+          $ref: '#/components/schemas/ResourceMeta'
+        secureUri:
+          type: string
+          description: Signed query string (`f=...&h=...&e=...`) for the download endpoint
+    ResourceUri:
+      type: object
+      properties:
+        secureUri:
+          type: string
+        contentType:
+          type: string
+    RestPageableResources:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResourceListItem'
+        empty:
+          type: boolean
+        first:
+          type: boolean
+        last:
+          type: boolean
+        number:
+          type: integer
+          format: int32
+        numberOfElements:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+  parameters:
+    customerId:
+      name: customerId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        description: >-
+          Every customer has an unique numerical identifier, you can find it in
+          the top left corner of the [platform](https://platform.moreapp.com/).
+    resourceId:
+      name: resourceId
+      in: path
+      description: Unique identifier for a resource.
+      required: true
+      schema:
+        maxLength: 24
+        minLength: 24
+        type: string
+  securitySchemes:
+    api-key:
+      type: apiKey
+      name: X-Api-Key
+      in: header
