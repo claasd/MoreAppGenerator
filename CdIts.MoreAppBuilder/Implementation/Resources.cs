@@ -93,7 +93,9 @@ internal static class Resources
         payload.Add(fileContent, "file", Path.GetFileName(fileName));
         payload.Add(new StringContent(name), "name");
         payload.Add(new StringContent(shared ? "true" : "false"), "shared");
-        payload.Add(new StringContent(extension.ToUpperInvariant()), "importFormat");
+        // the platform always sends PNG, other values (e.g. JPG) are rejected with "Request data not mappable".
+        // the stored content type is taken from the file part
+        payload.Add(new StringContent("PNG"), "importFormat");
 
         var uploaded = await resourcesClient.UploadResourceAsync(client.CustomerId, payload, cancellationToken);
         return new MoreAppResource(uploaded.Id, uploaded.Name ?? name, content.LongLength,

@@ -177,7 +177,7 @@ components:
           default: false
         importFormat:
           type: string
-          description: File format in upper case, e.g. `PNG`
+          description: Import format. The platform always sends `PNG`, also for JPEG files; other values like `JPG` are rejected with 400 "Request data not mappable".
     Resource:
       type: object
       properties:

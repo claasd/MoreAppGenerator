@@ -23,7 +23,7 @@ namespace MoreAppBuilder.Implementation.Model.Resources {
         public bool? Shared { get; set; } = false;
 
         /// <summary>
-        /// File format in upper case, e.g. `PNG`
+        /// Import format. The platform always sends `PNG`, also for JPEG files; other values like `JPG` are rejected with 400 "Request data not mappable".
         /// </summary>
         [JsonProperty("importFormat")]
         public string ImportFormat { get; set; }
