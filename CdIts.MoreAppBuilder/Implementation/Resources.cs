@@ -1,4 +1,6 @@
 using System.Net.Http.Headers;
+using System.Web;
+using Caffoa;
 using MoreAppBuilder.Implementation.Client;
 
 namespace MoreAppBuilder.Implementation;
@@ -8,6 +10,68 @@ internal record MoreAppResource(string Id, string Name, long Length, string Cont
 internal static class Resources
 {
     private const int PageSize = 50;
+
+    internal static async Task<IResource?> GetResourceAsync(RestClient client, string id,
+        CancellationToken cancellationToken)
+    {
+        var resourcesClient = new MoreAppResourcesClient(client.HttpClient);
+        Implementation.Model.Resources.Resource resource;
+        try
+        {
+            resource = await resourcesClient.GetResourceAsync(client.CustomerId, id, cancellationToken);
+        }
+        catch (CaffoaWebClientException e) when (e.StatusCode == 404)
+        {
+            return null;
+        }
+
+        // the single resource endpoint does not return the length, it is only part of the list
+        var length = await FindLengthAsync(resourcesClient, client.CustomerId, resource.Name, id, cancellationToken);
+        return new MoreAppResource(resource.Id, resource.Name, length, resource.ContentType);
+    }
+
+    internal static async Task<byte[]> DownloadResourceAsync(RestClient client, IResource resource,
+        CancellationToken cancellationToken)
+    {
+        var resourcesClient = new MoreAppResourcesClient(client.HttpClient);
+        var uri = await resourcesClient.GetResourceUriAsync(client.CustomerId, resource.Id, cancellationToken);
+        var query = HttpUtility.ParseQueryString(uri.SecureUri);
+        var result = await resourcesClient.DownloadResourceAsync(client.CustomerId,
+            query["f"] ?? throw new InvalidOperationException("secureUri does not contain 'f'"),
+            query["h"] ?? throw new InvalidOperationException("secureUri does not contain 'h'"),
+            long.Parse(query["e"] ?? throw new InvalidOperationException("secureUri does not contain 'e'")),
+            cancellationToken);
+        await using var stream = result.Stream;
+        using var memoryStream = new MemoryStream();
+        await stream.CopyToAsync(memoryStream, cancellationToken);
+        return memoryStream.ToArray();
+    }
+
+    internal static async Task<IReadOnlyList<IResource>> FindResourcesAsync(RestClient client, string search,
+        StringComparison comparison, CancellationToken cancellationToken)
+    {
+        var resourcesClient = new MoreAppResourcesClient(client.HttpClient);
+        // the API filter is a case-insensitive partial match, the requested comparison is applied here
+        var result = await resourcesClient.GetResourcesPageAsync(client.CustomerId, search, 0, PageSize, cancellationToken);
+        return result.Content
+            .Where(r => r.Meta?.Name is not null && r.Meta.Name.Contains(search, comparison))
+            .Select(r => (IResource)new MoreAppResource(r.Id, r.Meta.Name, r.Length ?? 0, r.Meta.ContentType))
+            .ToList();
+    }
+
+    private static async Task<long> FindLengthAsync(MoreAppResourcesClient resourcesClient, long customerId,
+        string name, string id, CancellationToken cancellationToken)
+    {
+        for (var page = 0;; page++)
+        {
+            var result = await resourcesClient.GetResourcesPageAsync(customerId, name, page, PageSize, cancellationToken);
+            var match = result.Content.FirstOrDefault(r => r.Id == id);
+            if (match is not null)
+                return match.Length ?? 0;
+            if (result.Last != false || result.Content.Count == 0)
+                return 0;
+        }
+    }
 
     internal static async Task<IResource> EnsureResourceAsync(RestClient client, string fileName, byte[] content,
         bool shared, CancellationToken cancellationToken)

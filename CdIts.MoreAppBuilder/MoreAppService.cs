@@ -37,4 +37,32 @@ public class MoreAppService(int customerId, string secret, IMoreAppCaching? cach
     public Task<IResource> EnsureResourceAsync(string fileName, byte[] content, bool shared = false,
         CancellationToken cancellationToken = default) =>
         Resources.EnsureResourceAsync(_client, fileName, content, shared, cancellationToken);
+
+    /// <summary>
+    /// Returns the resource with the given id or null if it does not exist.
+    /// </summary>
+    public Task<IResource?> GetResourceAsync(string id, CancellationToken cancellationToken = default) =>
+        Resources.GetResourceAsync(_client, id, cancellationToken);
+
+    /// <summary>
+    /// Returns resources whose name contains <paramref name="search"/>.
+    /// Returns at most 50 entries, there is no pagination. If more resources match, the remaining ones are not returned.
+    /// </summary>
+    /// <param name="search">Text that must be contained in the resource name.</param>
+    /// <param name="comparison">
+    /// How the name is compared. Default is <see cref="StringComparison.Ordinal"/> (case-sensitive),
+    /// use <see cref="StringComparison.OrdinalIgnoreCase"/> to ignore case.
+    /// With a case-sensitive comparison the 50 entries are filtered afterwards, so fewer entries may be returned
+    /// even though more matching resources exist.
+    /// </param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    public Task<IReadOnlyList<IResource>> FindResourcesAsync(string search,
+        StringComparison comparison = StringComparison.Ordinal, CancellationToken cancellationToken = default) =>
+        Resources.FindResourcesAsync(_client, search, comparison, cancellationToken);
+
+    /// <summary>
+    /// Downloads the content of the resource.
+    /// </summary>
+    public Task<byte[]> DownloadResourceAsync(IResource resource, CancellationToken cancellationToken = default) =>
+        Resources.DownloadResourceAsync(_client, resource, cancellationToken);
 }
