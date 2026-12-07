@@ -9,6 +9,7 @@
     <File Path=".github/workflows/publish.yml" />
   </Folder>
   <Project Path="CdIts.MoreAppBuilder.CosmosCache/CdIts.MoreAppBuilder.CosmosCache.csproj" />
+  <Project Path="CdIts.MoreAppBuilder.Tests/CdIts.MoreAppBuilder.Tests.csproj" />
   <Project Path="CdIts.MoreAppBuilder/CdIts.MoreAppBuilder.csproj" />
   <Project Path="Example/Example.csproj" />
 </Solution>
