@@ -7,15 +7,18 @@ internal interface IGenericFormContainer : IFormContainer
     TElem AddElement<TElem>(TElem element) where TElem : Element;
     List<Element> Elements { get; }
     PhotoElement.PhotoQuality DefaultPhotoQuality { get; }
+    bool DefaultAllowDeviceSelection { get; }
 }
 
 internal class FormContainer<T> : Element<T>, IGenericFormContainer where T : class
 {
     public PhotoElement.PhotoQuality DefaultPhotoQuality { get; private set; }
+    public bool DefaultAllowDeviceSelection { get; private set; }
     public List<Element> Elements { get; protected set; } = new();
-    protected FormContainer(PhotoElement.PhotoQuality defaultQuality) : base("com.moreapps:detail:1")
+    protected FormContainer(PhotoElement.PhotoQuality defaultQuality, bool defaultAllowDeviceSelection) : base("com.moreapps:detail:1")
     {
         DefaultPhotoQuality = defaultQuality;
+        DefaultAllowDeviceSelection = defaultAllowDeviceSelection;
     }
     
     public T SetDefaultPhotoQuality(PhotoElement.PhotoQuality quality)
@@ -27,6 +30,11 @@ internal class FormContainer<T> : Element<T>, IGenericFormContainer where T : cl
     public T DefaultPhotoQualityBest() => SetDefaultPhotoQuality(PhotoElement.PhotoQuality.Best);
     public T DefaultPhotoQualityHigh() => SetDefaultPhotoQuality(PhotoElement.PhotoQuality.High);
     public T DefaultPhotoQualityFast() => SetDefaultPhotoQuality(PhotoElement.PhotoQuality.Low);
+    public T DefaultAllowPhotoDeviceSelection()
+    {
+        DefaultAllowDeviceSelection = true;
+        return this as T;
+    }
 
     public TElem AddElement<TElem>(TElem element) where TElem : Element
     {
@@ -85,7 +93,7 @@ internal class FormContainer<T> : Element<T>, IGenericFormContainer where T : cl
 
     public ISearchElement AddSearch(string id, string label, IDataSource dataSource) => AddElement(new SearchElement(id, label, dataSource as DataSource));
 
-    public IPhotoElement AddPhoto(string id, string label) => AddElement(new PhotoElement(id, label, DefaultPhotoQuality));
+    public IPhotoElement AddPhoto(string id, string label) => AddElement(new PhotoElement(id, label, DefaultPhotoQuality, DefaultAllowDeviceSelection));
     public IFileElement AddFile(string id, string label) => AddElement(new FileElement(id, label));
 
     public IBarcodeScannerElement AddBarcodeScanner(string id, string label) => AddElement(new BarcodeScannerElement(id, label));
@@ -94,7 +102,7 @@ internal class FormContainer<T> : Element<T>, IGenericFormContainer where T : cl
 
     public ITextAreaElement AddTextArea(string id, string label) => AddElement(new TextAreaElement(id, label));
 
-    public ISubFormElement AddSubForm(string id, string label) => AddElement(new SubFormElement(id, label, DefaultPhotoQuality));
+    public ISubFormElement AddSubForm(string id, string label) => AddElement(new SubFormElement(id, label, DefaultPhotoQuality, DefaultAllowDeviceSelection));
 
     public IDrawingElement AddDrawing(string id, string label) => AddElement(new DrawingElement(id, label));
     public ILocation AddLocation(string id, string label) => AddElement(new LocationElement(id, label));

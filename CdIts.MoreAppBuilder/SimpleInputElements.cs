@@ -66,6 +66,10 @@ public interface IPhotoElement : IValueField<IPhotoElement>
     IPhotoElement HighQuality();
     IPhotoElement FastUploadQuality();
     IPhotoElement AllowDeviceSelection();
+    /// <summary>
+    /// Disallows selecting photos from the device, e.g. to override DefaultAllowPhotoDeviceSelection for a single photo.
+    /// </summary>
+    IPhotoElement DisallowDeviceSelection();
     IPhotoElement SaveToGallery();
 
     /// <summary>

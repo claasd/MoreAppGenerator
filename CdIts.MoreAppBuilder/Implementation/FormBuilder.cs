@@ -17,7 +17,7 @@ internal class FormBuilder(
     string name,
     string label,
     IFolder? folder)
-    : FormContainer<IFormBuilder>(PhotoElement.PhotoQuality.High), IFormBuilder
+    : FormContainer<IFormBuilder>(PhotoElement.PhotoQuality.High, false), IFormBuilder
 {
     private static string? _formUserRoleId = null;
     private string _label = label;

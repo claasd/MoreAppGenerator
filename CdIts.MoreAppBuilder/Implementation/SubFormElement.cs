@@ -3,15 +3,21 @@ using Newtonsoft.Json;
 
 namespace MoreAppBuilder.Implementation;
 
-internal class SubFormElement(string id, string label, PhotoElement.PhotoQuality defaultPhotoQuality)
-    : SubFormContainer<ISubFormElement>(id, label, defaultPhotoQuality), ISubFormElement;
+internal class SubFormElement(
+    string id,
+    string label,
+    PhotoElement.PhotoQuality defaultPhotoQuality,
+    bool defaultAllowDeviceSelection)
+    : SubFormContainer<ISubFormElement>(id, label, defaultPhotoQuality, defaultAllowDeviceSelection), ISubFormElement;
 
 internal class MultiLangSubFormElement : SubFormContainer<IMultiLangSubFormElement>, IMultiLangSubFormElement
 {
     private readonly MoreAppMultiLangData _languageData;
 
     public MultiLangSubFormElement(string id, MoreAppLanguageInstance languageFile, string parentForm,
-        string idWithPrefix, LangPrefixMode prefixMode, PhotoElement.PhotoQuality defaultPhotoQuality) : base(id, languageFile.GetTitle(parentForm, idWithPrefix), defaultPhotoQuality)
+        string idWithPrefix, LangPrefixMode prefixMode, PhotoElement.PhotoQuality defaultPhotoQuality,
+        bool defaultAllowDeviceSelection) : base(id, languageFile.GetTitle(parentForm, idWithPrefix),
+        defaultPhotoQuality, defaultAllowDeviceSelection)
     {
         var subLangPrefix = prefixMode switch
         {
@@ -87,5 +93,7 @@ internal class MultiLangSubFormElement : SubFormContainer<IMultiLangSubFormEleme
     public ISmileyElement AddSmiley(string id) => _languageData.AddSmiley(id);
     public string GetTitleForCurrentLanguage(string fieldName) => _languageData.GetTitleForCurrentLanguage(fieldName);
     public string GetDescForCurrentLanguage(string fieldName) => _languageData.GetDescForCurrentLanguage(fieldName);
-    public string GetOptionForCurrentLanguage(string fieldName, string option) => _languageData.GetOptionForCurrentLanguage(fieldName, option);
+
+    public string GetOptionForCurrentLanguage(string fieldName, string option) =>
+        _languageData.GetOptionForCurrentLanguage(fieldName, option);
 }

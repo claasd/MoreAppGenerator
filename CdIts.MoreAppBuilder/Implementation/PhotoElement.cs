@@ -7,13 +7,13 @@ internal class PhotoElement : InputElement<IPhotoElement>, IPhotoElement
         High,
         Low
     }
-    public PhotoElement(string id, string label, PhotoQuality quality = PhotoQuality.High) : base("com.moreapps:photo:1", id, label, false)
+    public PhotoElement(string id, string label, PhotoQuality quality = PhotoQuality.High, bool allowDeviceSelection = false) : base("com.moreapps:photo:1", id, label, false)
     {
         Field.Properties["data_name"] = id.Trim();
         Field.Properties["label_text"] = label.Trim();
         Field.Properties["required"] = false;
         Field.Properties["quality"] = "best";
-        Field.Properties["allow_library"] = false;
+        Field.Properties["allow_library"] = allowDeviceSelection;
         Field.Properties["full_size_preview"] = false;
         Field.Properties["save_to_gallery"] = false;
         Field.Properties["quality"] = quality.ToString().ToLower();
@@ -58,6 +58,12 @@ internal class PhotoElement : InputElement<IPhotoElement>, IPhotoElement
     public IPhotoElement AllowDeviceSelection()
     {
         Field.Properties["allow_library"] = true;
+        return this;
+    }
+
+    public IPhotoElement DisallowDeviceSelection()
+    {
+        Field.Properties["allow_library"] = false;
         return this;
     }
 

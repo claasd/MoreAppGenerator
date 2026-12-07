@@ -32,6 +32,12 @@ internal class MultiLangFormBuilder : FormBuilder, IMultiLangFormBuilder
         base.DefaultPhotoQualityFast();
         return this;
     }
+
+    public new IMultiLangFormBuilder DefaultAllowPhotoDeviceSelection()
+    {
+        base.DefaultAllowPhotoDeviceSelection();
+        return this;
+    }
     public new IMultiLangFormBuilder RemoveGrantsNotIncluded()
     {
         base.RemoveGrantsNotIncluded();
