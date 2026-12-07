@@ -5,7 +5,7 @@ using MoreAppBuilder.Implementation;
 
 namespace MoreAppBuilder;
 
-public class MoreAppService(int customerId, string secret, IMoreAppCaching? caching = null)
+public class MoreAppService(int customerId, string secret, IMoreAppCaching? caching = null) : IMoreAppFileService
 {
     public static ILogger Logger { get; set; } = NullLogger.Instance;
     private readonly RestClient _client = new(customerId, secret);
@@ -13,13 +13,15 @@ public class MoreAppService(int customerId, string secret, IMoreAppCaching? cach
     public IMoreAppBuilder Builder() => new Implementation.MoreAppBuilder(_client, _caching);
     public async Task<IFormInfo?> ExistingFormById(string id) => await FormBuilder.ExistingFormById(_client, id);
     public async Task<IFormInfo?> ExistingFormByName(string name) => await FormBuilder.ExistingFormByName(_client, name);
-    public async Task<Stream> DownloadSubmissionFile(string fileId)
+    public async Task<Stream> DownloadSubmissionFile(string fileId, CancellationToken cancellationToken = default)
     {
-        var result = await DownloadSubmissionFileWithHeaders(fileId);
+        var result = await DownloadSubmissionFileWithHeaders(fileId, cancellationToken);
         return result.Stream;
     }
 
-    public async Task<CaffoaStreamResult> DownloadSubmissionFileWithHeaders(string fileId) => await Submissions.DownloadSubmissionFile(_client, fileId);
+    public async Task<CaffoaStreamResult> DownloadSubmissionFileWithHeaders(string fileId,
+        CancellationToken cancellationToken = default) =>
+        await Submissions.DownloadSubmissionFile(_client, fileId, cancellationToken);
     public async Task<MoreAppReadInfo> ReverseAsync(string id, string versionId, bool useLangFile, string lang = "en") => await FormBuilder.ReadAsync(_client, id, versionId, useLangFile, lang);
 
     public Task<IDataSource> ExistingDataSource(string name, bool allowUseCache = true) => DataSource.LoadAsync(_client, name, _caching, allowUseCache);
