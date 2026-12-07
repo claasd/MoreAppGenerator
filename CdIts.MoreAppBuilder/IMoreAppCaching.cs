@@ -14,4 +14,7 @@ public interface IMoreAppCaching
     ValueTask<string?> FindGroupIdAsync(int customerId, string name);
     Task<string?> FindGroupNameAsync(int customerId, string groupId);
     ValueTask StoreGroupIdAsync(int customerId, string name, string id);
+    ValueTask<IResource?> FindResourceAsync(int customerId, string name, long length);
+    ValueTask<IResource?> FindResourceByIdAsync(int customerId, string id);
+    ValueTask StoreResourceAsync(int customerId, IResource resource);
 }

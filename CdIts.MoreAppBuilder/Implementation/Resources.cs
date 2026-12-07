@@ -5,15 +5,22 @@ using MoreAppBuilder.Implementation.Client;
 
 namespace MoreAppBuilder.Implementation;
 
-internal record MoreAppResource(string Id, string Name, long Length, string ContentType) : IResource;
+public record MoreAppResource(string Id, string Name, long Length, string ContentType) : IResource;
 
 internal static class Resources
 {
     private const int PageSize = 50;
 
-    internal static async Task<IResource?> GetResourceAsync(RestClient client, string id,
-        CancellationToken cancellationToken)
+    internal static async Task<IResource?> GetResourceAsync(RestClient client, IMoreAppCaching caching, string id,
+        bool allowUseCache, CancellationToken cancellationToken)
     {
+        if (allowUseCache)
+        {
+            var cached = await caching.FindResourceByIdAsync(client.CustomerId, id);
+            if (cached is not null)
+                return cached;
+        }
+
         var resourcesClient = new MoreAppResourcesClient(client.HttpClient);
         Implementation.Model.Resources.Resource resource;
         try
@@ -27,7 +34,9 @@ internal static class Resources
 
         // the single resource endpoint does not return the length, it is only part of the list
         var length = await FindLengthAsync(resourcesClient, client.CustomerId, resource.Name, id, cancellationToken);
-        return new MoreAppResource(resource.Id, resource.Name, length, resource.ContentType);
+        var result = new MoreAppResource(resource.Id, resource.Name, length, resource.ContentType);
+        await caching.StoreResourceAsync(client.CustomerId, result);
+        return result;
     }
 
     internal static async Task<byte[]> DownloadResourceAsync(RestClient client, IResource resource,
@@ -73,7 +82,23 @@ internal static class Resources
         }
     }
 
-    internal static async Task<IResource> EnsureResourceAsync(RestClient client, string fileName, byte[] content,
+    internal static async Task<IResource> EnsureResourceAsync(RestClient client, IMoreAppCaching caching,
+        string fileName, byte[] content, bool shared, bool allowUseCache, CancellationToken cancellationToken)
+    {
+        var name = Path.GetFileNameWithoutExtension(fileName);
+        if (allowUseCache)
+        {
+            var cached = await caching.FindResourceAsync(client.CustomerId, name, content.LongLength);
+            if (cached is not null)
+                return cached;
+        }
+
+        var resource = await FindOrUploadResourceAsync(client, fileName, content, shared, cancellationToken);
+        await caching.StoreResourceAsync(client.CustomerId, resource);
+        return resource;
+    }
+
+    private static async Task<IResource> FindOrUploadResourceAsync(RestClient client, string fileName, byte[] content,
         bool shared, CancellationToken cancellationToken)
     {
         var name = Path.GetFileNameWithoutExtension(fileName);

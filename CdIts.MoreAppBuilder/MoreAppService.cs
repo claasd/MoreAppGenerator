@@ -31,18 +31,21 @@ public class MoreAppService(int customerId, string secret, IMoreAppCaching? cach
     public IMoreAppTaskService TaskService(IFormInfo form) => new MoreAppTaskService(_client, form);
 
     /// <summary>
-    /// Returns the id of the resource with the name of the file (without extension) and the same length.
-    /// If no such resource exists, the file is uploaded and the id of the new resource is returned.
+    /// Returns the resource with the name of the file (without extension) and the same length.
+    /// If no such resource exists, the file is uploaded and the new resource is returned.
+    /// With <paramref name="allowUseCache"/> the cache is checked first, the result is always stored in the cache.
     /// </summary>
     public Task<IResource> EnsureResourceAsync(string fileName, byte[] content, bool shared = false,
-        CancellationToken cancellationToken = default) =>
-        Resources.EnsureResourceAsync(_client, fileName, content, shared, cancellationToken);
+        bool allowUseCache = true, CancellationToken cancellationToken = default) =>
+        Resources.EnsureResourceAsync(_client, _caching, fileName, content, shared, allowUseCache, cancellationToken);
 
     /// <summary>
     /// Returns the resource with the given id or null if it does not exist.
+    /// With <paramref name="allowUseCache"/> the cache is checked first, a found resource is always stored in the cache.
     /// </summary>
-    public Task<IResource?> GetResourceAsync(string id, CancellationToken cancellationToken = default) =>
-        Resources.GetResourceAsync(_client, id, cancellationToken);
+    public Task<IResource?> GetResourceAsync(string id, bool allowUseCache = true,
+        CancellationToken cancellationToken = default) =>
+        Resources.GetResourceAsync(_client, _caching, id, allowUseCache, cancellationToken);
 
     /// <summary>
     /// Returns resources whose name contains <paramref name="search"/>.

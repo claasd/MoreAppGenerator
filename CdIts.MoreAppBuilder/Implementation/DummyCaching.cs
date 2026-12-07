@@ -17,4 +17,7 @@ internal class DummyCaching : IMoreAppCaching
     
 
     public ValueTask StoreGroupIdAsync(int customerId, string name, string id) => ValueTask.CompletedTask;
+    public ValueTask<IResource?> FindResourceAsync(int customerId, string name, long length) => new((IResource?)null);
+    public ValueTask<IResource?> FindResourceByIdAsync(int customerId, string id) => new((IResource?)null);
+    public ValueTask StoreResourceAsync(int customerId, IResource resource) => ValueTask.CompletedTask;
 }

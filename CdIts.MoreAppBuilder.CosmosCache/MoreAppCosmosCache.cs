@@ -110,5 +110,44 @@ public class MoreAppCosmosCache(Container container, bool cacheLatestOnly = fals
 
     public ValueTask StoreGroupIdAsync(int customerId, string name, string id)
      => StoreAsync(customerId, name, id, id, CosmosFormCache.CacheType.Group);
+
+    public ValueTask<IResource?> FindResourceAsync(int customerId, string name, long length) =>
+        FindResourceIntAsync(c => c.CustomerId == customerId && c.Type == CosmosFormCache.CacheType.Resource
+                                  && c.FormName == name && c.Length == length);
+
+    public ValueTask<IResource?> FindResourceByIdAsync(int customerId, string id) =>
+        FindResourceIntAsync(c => c.CustomerId == customerId && c.Type == CosmosFormCache.CacheType.Resource
+                                  && c.ElementId == id);
+
+    private async ValueTask<IResource?> FindResourceIntAsync(
+        System.Linq.Expressions.Expression<Func<CosmosFormCache, bool>> filter)
+    {
+        if (DisabledCaches.Contains(CosmosFormCache.CacheType.Resource))
+            return null;
+        var result = await container.GetItemLinqQueryable<CosmosFormCache>().Where(filter)
+            .OrderByDescending(c => c.Timestamp)
+            .Select(c => new { c.ElementId, c.FormName, c.Length, c.ContentType })
+            .FirstOrDefaultItemAsync();
+        return result == null
+            ? null
+            : new MoreAppResource(result.ElementId, result.FormName, result.Length ?? 0, result.ContentType ?? "");
+    }
+
+    // one entry per resource id, a resource never changes its content
+    public async ValueTask StoreResourceAsync(int customerId, IResource resource) =>
+        await container.UpsertItemAsync(new CosmosFormCache
+        {
+            Id = $"{customerId}-{CosmosFormCache.CacheType.Resource}-{resource.Id}",
+            CustomerId = customerId,
+            FormName = resource.Name,
+            Hash = resource.Length.ToString(),
+            ElementId = resource.Id,
+            Type = CosmosFormCache.CacheType.Resource,
+            Length = resource.Length,
+            ContentType = resource.ContentType,
+            IsLatest = true,
+            TimeToLive = (int) (CacheDuration?.TotalSeconds ?? -1),
+            Timestamp = DateTimeOffset.UtcNow
+        });
     
 }

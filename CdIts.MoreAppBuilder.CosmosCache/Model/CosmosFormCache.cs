@@ -10,7 +10,8 @@ public class CosmosFormCache
         Form,
         Folder,
         DataSource,
-        Group
+        Group,
+        Resource
     };
 
     [JsonProperty("id")] public string Id { get; set; } = Guid.NewGuid().ToString();
@@ -20,6 +21,8 @@ public class CosmosFormCache
     public string ElementId { get; set; } = string.Empty;
     public string Hash { get; set; } = string.Empty;
     public List<string> Columns { get; set; } = [];
+    public long? Length { get; set; }
+    public string? ContentType { get; set; }
     public DateTimeOffset Timestamp { get; set; }
     [JsonProperty("ttl")] public int TimeToLive { get; set; }
     public bool IsLatest { get; set; }
