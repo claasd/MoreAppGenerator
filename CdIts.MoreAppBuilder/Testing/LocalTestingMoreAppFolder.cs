@@ -1,6 +1,8 @@
-﻿namespace MoreAppBuilder.Testing;
+﻿using MoreAppBuilder.Implementation;
 
-class MoreAppDevFolderBuilder(LocalTestingMoreAppFactory factory, string id, string name) : IFolderBuilder, IFolder
+namespace MoreAppBuilder.Testing;
+
+class MoreAppDevFolderBuilder(LocalTestingMoreAppFactory factory, string id, string name) : IFolderBuilder, IFolder, IFolderPhotoDefaults
 {
     public string Id { get; } = id;
     public string Uid { get; } = Guid.NewGuid().ToString("N");
@@ -16,5 +18,17 @@ class MoreAppDevFolderBuilder(LocalTestingMoreAppFactory factory, string id, str
     public IFolderBuilder Icon(MoreAppIcon icon) => this;
     public IFolderBuilder Description(string description) => this;
     public IFolderBuilder HideInApp() => this;
+    public PhotoDefaults PhotoDefaults { get; private set; } = new();
+    public IFolderBuilder DefaultPhotoQualityBest() => SetPhotoDefaults(PhotoDefaults with { Quality = PhotoElement.PhotoQuality.Best });
+    public IFolderBuilder DefaultPhotoQualityHigh() => SetPhotoDefaults(PhotoDefaults with { Quality = PhotoElement.PhotoQuality.High });
+    public IFolderBuilder DefaultPhotoQualityFast() => SetPhotoDefaults(PhotoDefaults with { Quality = PhotoElement.PhotoQuality.Low });
+    public IFolderBuilder DefaultAllowPhotoDeviceSelection() => SetPhotoDefaults(PhotoDefaults with { AllowDeviceSelection = true });
+    public IFolderBuilder DefaultDisallowPhotoDeviceSelection() => SetPhotoDefaults(PhotoDefaults with { AllowDeviceSelection = false });
+
+    private IFolderBuilder SetPhotoDefaults(PhotoDefaults photoDefaults)
+    {
+        PhotoDefaults = photoDefaults;
+        return this;
+    }
     public Task<IFolder> BuildAsync() => Task.FromResult<IFolder>(this);
 }

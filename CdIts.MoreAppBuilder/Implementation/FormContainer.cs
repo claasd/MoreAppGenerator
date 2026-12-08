@@ -20,7 +20,11 @@ internal class FormContainer<T> : Element<T>, IGenericFormContainer where T : cl
         DefaultPhotoQuality = defaultQuality;
         DefaultAllowDeviceSelection = defaultAllowDeviceSelection;
     }
-    
+
+    protected FormContainer(PhotoDefaults defaults) : this(defaults.Quality, defaults.AllowDeviceSelection)
+    {
+    }
+
     public T SetDefaultPhotoQuality(PhotoElement.PhotoQuality quality)
     {
         DefaultPhotoQuality = quality;
@@ -33,6 +37,12 @@ internal class FormContainer<T> : Element<T>, IGenericFormContainer where T : cl
     public T DefaultAllowPhotoDeviceSelection()
     {
         DefaultAllowDeviceSelection = true;
+        return this as T;
+    }
+
+    public T DefaultDisallowPhotoDeviceSelection()
+    {
+        DefaultAllowDeviceSelection = false;
         return this as T;
     }
 

@@ -14,6 +14,7 @@ internal class FolderBuilder : IFolderBuilder
     private readonly FolderMetadataDto _metadata;
     private FolderDto.StatusValue _status = FolderDto.StatusValue.ACTIVE;
     private readonly string _id;
+    protected PhotoDefaults PhotoDefaults { get; private set; } = new();
 
     public string Name
     {
@@ -62,6 +63,18 @@ internal class FolderBuilder : IFolderBuilder
         return this;
     }
 
+    public IFolderBuilder DefaultPhotoQualityBest() => SetPhotoDefaults(PhotoDefaults with { Quality = PhotoElement.PhotoQuality.Best });
+    public IFolderBuilder DefaultPhotoQualityHigh() => SetPhotoDefaults(PhotoDefaults with { Quality = PhotoElement.PhotoQuality.High });
+    public IFolderBuilder DefaultPhotoQualityFast() => SetPhotoDefaults(PhotoDefaults with { Quality = PhotoElement.PhotoQuality.Low });
+    public IFolderBuilder DefaultAllowPhotoDeviceSelection() => SetPhotoDefaults(PhotoDefaults with { AllowDeviceSelection = true });
+    public IFolderBuilder DefaultDisallowPhotoDeviceSelection() => SetPhotoDefaults(PhotoDefaults with { AllowDeviceSelection = false });
+
+    private IFolderBuilder SetPhotoDefaults(PhotoDefaults photoDefaults)
+    {
+        PhotoDefaults = photoDefaults;
+        return this;
+    }
+
     public async Task<IFolder> BuildAsync()
     {
         var logger = MoreAppService.Logger;
@@ -71,7 +84,7 @@ internal class FolderBuilder : IFolderBuilder
         if (cached != null)
         {
             logger.LogInformation("Found cached folder {Id} with name {Name}", _id, _metadata.Name);
-            return new Folder(Builder, _id, cached, _metadata.Name);
+            return new Folder(Builder, _id, cached, _metadata.Name, PhotoDefaults);
         }
         var folderClient = new MoreAppFoldersClient(Client.HttpClient);
         var folders = await folderClient.GetFoldersByCustomerIdAsync(Client.CustomerId);
@@ -104,7 +117,7 @@ internal class FolderBuilder : IFolderBuilder
         }
 
         await Caching.StoreFolderIdAsync(Client.CustomerId, _id, hash, folder.Id);
-        return new Folder(Builder, _id, folder.Id, folder.Meta.Name);
+        return new Folder(Builder, _id, folder.Id, folder.Meta.Name, PhotoDefaults);
     }
 
     private string GetHash()
@@ -158,9 +171,39 @@ internal class MultiLangFolderBuilder : FolderBuilder, IMultiLangFolderBuilder
         return this;
     }
 
+    public new IMultiLangFolderBuilder DefaultPhotoQualityBest()
+    {
+        base.DefaultPhotoQualityBest();
+        return this;
+    }
+
+    public new IMultiLangFolderBuilder DefaultPhotoQualityHigh()
+    {
+        base.DefaultPhotoQualityHigh();
+        return this;
+    }
+
+    public new IMultiLangFolderBuilder DefaultPhotoQualityFast()
+    {
+        base.DefaultPhotoQualityFast();
+        return this;
+    }
+
+    public new IMultiLangFolderBuilder DefaultAllowPhotoDeviceSelection()
+    {
+        base.DefaultAllowPhotoDeviceSelection();
+        return this;
+    }
+
+    public new IMultiLangFolderBuilder DefaultDisallowPhotoDeviceSelection()
+    {
+        base.DefaultDisallowPhotoDeviceSelection();
+        return this;
+    }
+
     public new async Task<IMultiLangFolder> BuildAsync()
     {
         var folder = await base.BuildAsync();
-        return new MultiLangFolder(Builder, _languageData, folder.Id, folder.Uid, folder.Name);
+        return new MultiLangFolder(Builder, _languageData, folder.Id, folder.Uid, folder.Name, PhotoDefaults);
     }
 }

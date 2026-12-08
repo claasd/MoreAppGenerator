@@ -7,8 +7,8 @@ internal class FolderInfo
     public string Name { get; set; } = string.Empty;
 }
 
-internal class Folder(IMoreAppBuilder builder, string id, string uid, string name)
-    : IFolder
+internal class Folder(IMoreAppBuilder builder, string id, string uid, string name, PhotoDefaults photoDefaults)
+    : IFolder, IFolderPhotoDefaults
 {
     public IFormBuilder Form(string id, string name) => builder.Form(id, name, this);
 
@@ -18,6 +18,7 @@ internal class Folder(IMoreAppBuilder builder, string id, string uid, string nam
     public string Id { get; } = id;
     public string Uid { get; } = uid;
     public string Name { get; } = name;
+    public PhotoDefaults PhotoDefaults { get; } = photoDefaults;
 }
 
 internal class MultiLangFolder(
@@ -25,8 +26,9 @@ internal class MultiLangFolder(
     MoreAppLanguageInstance languageData,
     string id,
     string uid,
-    string name)
-    : Folder(builder, id, uid, name), IMultiLangFolder
+    string name,
+    PhotoDefaults photoDefaults)
+    : Folder(builder, id, uid, name, photoDefaults), IMultiLangFolder
 {
     public IMultiLangFormBuilder MultiLangForm(string formId, string? languageId = null) =>
         MultiLangForm(languageData, formId, languageId);

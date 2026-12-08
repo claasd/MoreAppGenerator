@@ -38,6 +38,12 @@ internal class MultiLangFormBuilder : FormBuilder, IMultiLangFormBuilder
         base.DefaultAllowPhotoDeviceSelection();
         return this;
     }
+
+    public new IMultiLangFormBuilder DefaultDisallowPhotoDeviceSelection()
+    {
+        base.DefaultDisallowPhotoDeviceSelection();
+        return this;
+    }
     public new IMultiLangFormBuilder RemoveGrantsNotIncluded()
     {
         base.RemoveGrantsNotIncluded();

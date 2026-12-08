@@ -103,6 +103,7 @@ public interface IFormBuilder : IFormContainer
     IFormBuilder DefaultPhotoQualityHigh();
     IFormBuilder DefaultPhotoQualityFast();
     IFormBuilder DefaultAllowPhotoDeviceSelection();
+    IFormBuilder DefaultDisallowPhotoDeviceSelection();
     /// <summary>
     /// removes the FormUser right from all groups that where not included with AddGroup
     /// </summary>
@@ -133,6 +134,7 @@ public interface IMultiLangFormBuilder : IFormContainer, IMultiLangFormContainer
     IMultiLangFormBuilder DefaultPhotoQualityBest();
     IMultiLangFormBuilder DefaultPhotoQualityFast();
     IMultiLangFormBuilder DefaultAllowPhotoDeviceSelection();
+    IMultiLangFormBuilder DefaultDisallowPhotoDeviceSelection();
     
     /// <summary>
     /// removes the FormUser right from all groups that where not included with AddGroup

@@ -16,6 +16,36 @@ internal class LocalTestingMoreAppMultiLangFolderBuilder(LocalTestingMoreAppFact
     }
 
     public new IMultiLangFolderBuilder HideInApp() => this;
+
+    public new IMultiLangFolderBuilder DefaultPhotoQualityBest()
+    {
+        base.DefaultPhotoQualityBest();
+        return this;
+    }
+
+    public new IMultiLangFolderBuilder DefaultPhotoQualityHigh()
+    {
+        base.DefaultPhotoQualityHigh();
+        return this;
+    }
+
+    public new IMultiLangFolderBuilder DefaultPhotoQualityFast()
+    {
+        base.DefaultPhotoQualityFast();
+        return this;
+    }
+
+    public new IMultiLangFolderBuilder DefaultAllowPhotoDeviceSelection()
+    {
+        base.DefaultAllowPhotoDeviceSelection();
+        return this;
+    }
+
+    public new IMultiLangFolderBuilder DefaultDisallowPhotoDeviceSelection()
+    {
+        base.DefaultDisallowPhotoDeviceSelection();
+        return this;
+    }
     public IMultiLangFormBuilder MultiLangForm(string formId, string? languageId = null) => Factory.MultiLangForm(languageData, formId, this, langSectionId);
 
     public string Language => languageData.Language;
